@@ -43,7 +43,7 @@ For project-specific settings, you can also use an `.opencode` directory inside 
 
 ## Mounting directories
 
-The script accepts options `--ro` and `--rw` to mount directories of the host system inside your container, in read-only and read-write modes, respectively.
+The script accepts options `--ro` and `--rw` to mount directories of the host system inside your container (same path), in read-only and read-write modes, respectively.
 
 Each of these options accepts one or more comma-separated directories. For example:
 
