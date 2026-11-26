@@ -31,11 +31,11 @@ This script will launch the image and mount your current working directory and (
 
 The `run.bash` script creates a directory named `.opencode_fs` in your current working directory, where OpenCode will store configuration files and other local information.
 
-Before launching the container, `run.bash` copies any relevant OpenCode configuration files from your home directory on the host into .opencode_fs, making your user-wide OpenCode configuration available inside the container.
+Before launching the container, `run.bash` copies any relevant OpenCode configuration files from your home directory on the host into `.opencode_fs`, making your user-wide OpenCode configuration available inside the container.
 
 Note that the `.opencode_fs` directory also allows the following:
 
-- OpenCode information carries over from one session to the next (you can close the container and open a new one in the same location and your sessions will be there).
+- OpenCode information carries over from one session to the next: you can close the container and open a new one in the same location and your sessions will be there.
 
 - Want to get rid of local session information? Just delete the entire `.opencode_fs` directory!
 
