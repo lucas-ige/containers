@@ -2,6 +2,8 @@ This is an Apptainer image to use [OpenCode](https://opencode.ai/) for geoscient
 
 The idea is to make using OpenCode as safe and as private as reasonably possible.
 
+# Build the image
+
 To build the image:
 
 ```sh
@@ -9,6 +11,10 @@ To build the image:
 ```
 
 This will create the image file named `opencode-geosciences.sif`.
+
+# Use the image
+
+## Basic usage
 
 To use the image:
 
@@ -19,6 +25,28 @@ cd /where/you/want/to/work
 
 where [run.bash](./run.bash) is the one located in this directory.
 
-This script will launch the image and mount your current working directory and (hopefully) nothing else. Note that the script creates a directory named `.opencode_fs` in your current working directory, where OpenCode will store configuration files and other local information. The run script will copy any relevant OpenCode configuration file it can find in your home directory on the host to this `.opencode_fs` directory prior to running the container.
+This script will launch the image and mount your current working directory and (hopefully) nothing else.
 
-Note that this `.opencode_fs` will represent the user-wide OpenCode configuration inside the container (eg. `.opencode_fs/config` will be mounted to `~/.config`). On top of that, you can have a `.opencode` directory inside the current working directory to store your project-specific configuration.
+## OpenCode configuration and carry-over of sessions
+
+The `run.bash` script creates a directory named `.opencode_fs` in your current working directory, where OpenCode will store configuration files and other local information.
+
+Before running the container, the run script will copy any relevant OpenCode configuration file it can find in your home directory on the host to this `.opencode_fs`. This will make your own user-wide OpenCode configuration available in the container.
+
+In addition to this user-wide configuration, you can also use an `.opencode` directory inside the current working directory to store your project-specific configuration.
+
+Thanks to this `.opencode_fs` directory has two advantages:
+
+ - OpenCode information carries over from one session to the next (you can close the container and open a new one in the same location and your sessions will be there).
+
+ - Want to get rid of local session information? Just delete the entire `.opencode_fs` directory!
+
+## Mounting directories
+
+The script accepts options `--ro` and `--rw` to mount directories of the host system inside your container, in read-only and read-write modes, respectively.
+
+In each case, you can specify one or more directories as a comma-separated list. For example:
+
+```sh
+./run.bash --ro /data,/config --rw /plots myimage.sif
+```

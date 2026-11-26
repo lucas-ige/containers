@@ -9,11 +9,6 @@
 # container. At any rate this image may be useful to anyone who wish to use
 # agents in a controlled environment.
 #
-# Run with:
-#
-# apptainer exec --no-mount home,hostfs,bind-paths opencode-geosciences.sif /bin/bash
-#
-# Note: this is work in progress.
 
 BootStrap: docker
 From: ubuntu:latest
@@ -42,7 +37,7 @@ From: ubuntu:latest
 
     # I do not want the running container to have access to my home directory
     # on the host machine, so I create and set up a local user with its own
-    # home (I typically run the container with "--no-mount home,cwd")
+    # home (I typically run the container with "--no-mount home")
     useradd --create-home --base-dir {{ BASE_HOME_DIR }} --shell /bin/bash {{ USER_NAME_ON_HOST }}
 
     # Prepare the shell the way I like it
