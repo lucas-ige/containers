@@ -42,7 +42,7 @@ apt-get -y install \
        python3-numpy \
        python3-pandas \
        python3-scipy \
-       python3-netCDF4 \
+       python3-netcdf4 \
        python3-cftime \
        python3-xarray \
        python3-dask \
