@@ -9,4 +9,3 @@ matplotlib
 pyproj
 cartopy
 shapely
-ruff

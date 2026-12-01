@@ -1,34 +1,64 @@
-# Copyright (c) 2025-now Institut des Géosciences de l'Environnement, France.
+# Copyright (c) 2025-2026 Institut des Géosciences de l'Environnement, France.
 #
 # License: BSD 3-clause "new" or "revised" license (BSD-3-Clause).
 #
-# Image providing a GNU/Linux Python environment suitable for geoscience.
+# Image providing a GNU/Linux runtime environment suitable for the geosciences.
 #
-# To run a Python script with podman through a container based on this image:
+# # Run any command
+# podman run --rm \
+#     $tag_of_the_image \
+#     /bin/bash -c \
+#     "$mycommand"
 #
+# # Run a python script using the Debian system's python environment:
+# podman run --rm \
+#     $tag_of_the_image \
+#     /bin/bash -c \
+#     "python3 $the_script.py"
+#
+# # Run a python script using the environment installed via pip:
 # podman run --rm \
 #     $tag_of_the_image \
 #     /bin/bash -c \
 #     "source /python-geoscience/venv/bin/activate ; python3 $the_script.py"
 #
-FROM registry.access.redhat.com/ubi9/ubi
+# Both environments should contain roughly the same packages. It is likely that
+# the pip environment has newer versions. The cartopy data downloaded for
+# offline usage is only available via the pip environment.
+#
+FROM docker.io/library/debian:latest
 ARG dir_python=/python-geoscience
 COPY --chmod=400 requirements.txt $dir_python/
 COPY --chmod=400 download-cartopy-data.py $dir_python/
 COPY --chmod=400 siteconfig_cartopy.py $dir_python/
 RUN <<EOF
-dnf -y update
-dnf -y install \
-       python3.14 \
-       python3.14-tkinter \
-       python3.14-devel \
-       python3.14-pip \
-       gcc-c++ \
-       gcc-gfortran
-python3.14 -m venv $dir_python/venv
-source $dir_python/venv/bin/activate
+apt-get -y update
+apt-get -y install \
+       python3 \
+       python3-dev \
+       python3-tk \
+       python3-pip \
+       python3-venv \
+       python3-numpy \
+       python3-pandas \
+       python3-scipy \
+       python3-netCDF4 \
+       python3-cftime \
+       python3-xarray \
+       python3-dask \
+       python3-matplotlib \
+       python3-pyproj \
+       python3-cartopy \
+       python3-shapely \
+       g++ \
+       gfortran \
+       nco \
+       cdo
+apt clean
+python3 -m venv $dir_python/venv
+. $dir_python/venv/bin/activate
 python3 -m pip install --upgrade pip
 python3 -m pip install -r $dir_python/requirements.txt
-mv $dir_python/siteconfig_cartopy.py $dir_python/venv/lib/python3.14/site-packages/cartopy/siteconfig.py
+mv $dir_python/siteconfig_cartopy.py $dir_python/venv/lib/python3.13/site-packages/cartopy/siteconfig.py
 python3 $dir_python/download-cartopy-data.py
 EOF
