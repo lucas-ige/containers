@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Institut des Géosciences de l'Environnement, France.
+#
+# License: BSD 3-clause "new" or "revised" license (BSD-3-Clause).
+#
+# Bash configuration file for the container
+
+[ -f /third-party-software/no-place-like-home/shells/rc.sh ] && source /third-party-software/no-place-like-home/shells/rc.sh
+[ -f /third-party-software/no-place-like-home/shells/rc.bash ] && source /third-party-software/no-place-like-home/shells/rc.bash
+PS1="\[\033[31m\]code-editing\[\033[00m\] \[\033[34m\](\D{%Hh%M})\[\033[00m\] \[\033[36m\]\w\[\033[00m\]\n"
+export TMUX_BAR_BG="#191970"
+export TMUX_BAR_FG="#E6E6FA"
+export TERM=xterm-256color

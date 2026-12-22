@@ -1,23 +1,70 @@
-# Copyright (c) 2025-now Institut des Géosciences de l'Environnement, France.
+# Copyright (c) 2025-2026 Institut des Géosciences de l'Environnement, France.
 #
 # License: BSD 3-clause "new" or "revised" license (BSD-3-Clause).
 #
-# Image providing a GNU/Linux environment for using Ruff on Python code.
-#
-# This image provides the Ruff executable, but also emacs and vim, both
-# configured to auto-format Python code with Ruff on save.
-#
-FROM docker.io/library/fedora:latest
+# Image providing a GNU/Linux environment for editing computer code.
+
+FROM docker.io/library/ubuntu:latest
 ARG dir_config=/config-files
 ARG dir_software=/third-party-software
+COPY --chmod=400 bashrc $dir_config/
+COPY --chmod=400 vim_config.vim $dir_config/
 COPY --chmod=400 vim_install-lsp.vim $dir_config/
 COPY --chmod=400 vim_ruff-auto-format.vim $dir_config/
+COPY --chmod=600 emacs_custom.el $dir_config/
 COPY --chmod=400 emacs_ruff-auto-format.el $dir_config/
 RUN <<EOF
-dnf -y upgrade --refresh
-dnf -y install git vim-enhanced emacs ruff
+
+# Update the system
+apt-get -y update
+apt-get -y upgrade
+
+# Install basic programs
+apt-get -y install curl git emacs-nox vim-nox tmux clang-format
+
+# Configure the system
 mkdir -pv $dir_software
+cd $dir_software
+git clone https://github.com/lucas-ige/no-place-like-home.git
+cd
+cat $dir_config/bashrc >> ./.bashrc
+ln -s $dir_software/no-place-like-home/tmux/tmux.conf .tmux.conf
+
+# Install Ruff
+cd /usr/local/bin
+curl -LsSf https://astral.sh/ruff/install.sh > ./install_ruff.sh
+/bin/bash /usr/local/bin/install_ruff.sh
+
+# Configure Emacs
+cd $dir_software
+mkdir emacs-packages
+cd emacs-packages
+git clone https://github.com/auto-complete/auto-complete.git
+git clone https://github.com/auto-complete/popup-el.git
+git clone https://github.com/auto-complete/fuzzy-el.git
+cd
+mkdir -p .emacs.d/packages
+cd .emacs.d/packages
+ln -s $dir_software/emacs-packages/auto-complete ./
+ln -s $dir_software/emacs-packages/popup-el ./
+ln -s $dir_software/emacs-packages/fuzzy-el ./
+cd
+echo "(load \"$dir_software/no-place-like-home/emacs/main-config.el\")" > .emacs
+echo "(load \"$dir_config/emacs_ruff-auto-format.el\")" >> .emacs
+echo "(load \"$dir_config/emacs_custom.el\")" >> .emacs
+sed -i "s/<SHA256SUM-of-theme>/$(sha256sum $dir_software/no-place-like-home/emacs/themes/pasteldark-theme.el | awk '{print $1}')/g" $dir_config/emacs_custom.el
+
+# Configure Vim
 git clone https://github.com/junegunn/vim-plug.git $dir_software/vim-plug
 mkdir -pv $dir_software/vim-plugged
 vim -es -c "source $dir_config/vim_install-lsp.vim" -c "qa!"
+cd
+cat $dir_config/vim_config.vim > .vimrc
+cat $dir_config/vim_ruff-auto-format.vim >> .vimrc
+
+# Clean up
+apt-get -y remove curl git
+apt-get -y autoremove
+apt clean
+
 EOF
