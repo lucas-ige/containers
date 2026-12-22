@@ -21,6 +21,9 @@ apt-get -y upgrade
 # Install basic programs
 apt-get -y install curl git less emacs-nox vim-nox tmux clangd clang-format
 
+# Install headers that I commonly use
+apt-get -y install libncurses-dev libnetcdf-dev
+
 # Configure the system
 mkdir -pv $dir_software
 cd $dir_software
