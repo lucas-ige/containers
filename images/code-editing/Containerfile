@@ -12,7 +12,6 @@ COPY --chmod=400 vim_config.vim $dir_config/
 COPY --chmod=400 vim_install-lsp.vim $dir_config/
 COPY --chmod=400 vim_ruff-auto-format.vim $dir_config/
 COPY --chmod=600 emacs_custom.el $dir_config/
-COPY --chmod=400 emacs_ruff-auto-format.el $dir_config/
 RUN <<EOF
 
 # Update the system
@@ -20,7 +19,7 @@ apt-get -y update
 apt-get -y upgrade
 
 # Install basic programs
-apt-get -y install curl git emacs-nox vim-nox tmux clang-format less
+apt-get -y install curl git less emacs-nox vim-nox tmux clangd clang-format
 
 # Configure the system
 mkdir -pv $dir_software
@@ -50,7 +49,6 @@ ln -s $dir_software/emacs-packages/popup-el ./
 ln -s $dir_software/emacs-packages/fuzzy-el ./
 cd
 echo "(load \"$dir_software/no-place-like-home/emacs/main-config.el\")" > .emacs
-echo "(load \"$dir_config/emacs_ruff-auto-format.el\")" >> .emacs
 echo "(load \"$dir_config/emacs_custom.el\")" >> .emacs
 sed -i "s/<SHA256SUM-of-theme>/$(sha256sum $dir_software/no-place-like-home/emacs/themes/pasteldark-theme.el | awk '{print $1}')/g" $dir_config/emacs_custom.el
 
