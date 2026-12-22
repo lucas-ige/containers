@@ -20,7 +20,7 @@ apt-get -y update
 apt-get -y upgrade
 
 # Install basic programs
-apt-get -y install curl git emacs-nox vim-nox tmux clang-format
+apt-get -y install curl git emacs-nox vim-nox tmux clang-format less
 
 # Configure the system
 mkdir -pv $dir_software
