@@ -25,7 +25,7 @@ apt-get -y install curl git less emacs-nox vim-nox tmux clangd clang-format
 apt-get -y install libncurses-dev libnetcdf-dev
 
 # Configure the system
-mkdir -pv $dir_software
+mkdir -p $dir_software
 cd $dir_software
 git clone https://github.com/lucas-ige/no-place-like-home.git
 cd
@@ -57,11 +57,17 @@ sed -i "s/<SHA256SUM-of-theme>/$(sha256sum $dir_software/no-place-like-home/emac
 
 # Configure Vim
 git clone https://github.com/junegunn/vim-plug.git $dir_software/vim-plug
-mkdir -pv $dir_software/vim-plugged
+mkdir -p $dir_software/vim-plugged
 vim -es -c "source $dir_config/vim_install-lsp.vim" -c "qa!"
 cd
 cat $dir_config/vim_config.vim > .vimrc
 cat $dir_config/vim_ruff-auto-format.vim >> .vimrc
+
+# Configure clangd
+cd
+mkdir -p .config/clangd
+cd .config/clangd
+ln -s $dir_software/no-place-like-home/clangd/config.yaml ./config.yaml
 
 # Clean up
 apt-get -y remove curl git

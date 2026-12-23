@@ -1,0 +1,112 @@
+# Copyright (c) 2026-now Institut des Géosciences de l'Environnement, France.
+#
+# License: BSD 3-clause "new" or "revised" license (BSD-3-Clause).
+#
+# Apptainer image providing a GNU/Linux environment for editing computer code.
+
+BootStrap: docker
+From: ubuntu:latest
+
+%arguments
+    IMAGE_NAME=code-editing
+    BASE_HOME_DIR=/containerhome
+    USER_NAME_ON_HOST=code_editing_user
+
+%files
+    ./bashrc /{{ BASE_HOME_DIR }}/{{ USER_NAME_ON_HOST }}/software/bash/bashrc
+    ./emacs_custom.el /{{ BASE_HOME_DIR }}/{{ USER_NAME_ON_HOST }}/software/emacs/emacs_custom.el
+    ./vim_install-lsp.vim /{{ BASE_HOME_DIR }}/{{ USER_NAME_ON_HOST }}/software/vim/vim_install-lsp.vim
+    ./vim_config.vim /{{ BASE_HOME_DIR }}/{{ USER_NAME_ON_HOST }}/software/vim/vim_config.vim
+    ./vim_ruff-auto-format.vim /{{ BASE_HOME_DIR }}/{{ USER_NAME_ON_HOST }}/software/vim/vim_ruff-auto-format.vim
+
+%post
+
+    user_home=/{{ BASE_HOME_DIR }}/{{ USER_NAME_ON_HOST }}
+    software=${user_home}/software
+
+    # Update the system and install basic utilities
+    apt-get -y update
+    apt-get -y upgrade
+    DEBIAN_FRONTEND=noninteractive apt-get -y install tzdata postfix
+    apt-get -y install curl git less emacs-nox vim-nox tmux clangd clang-format
+
+    # Install headers that I commonly use
+    apt-get -y install libncurses-dev libnetcdf-dev
+
+    # Ubuntu uses Dash as the default shell, but I prefer Bash
+    export SHELL=/bin/bash
+
+    # Set up the locale
+    apt-get -y install locales
+    sed -i "s/^# en_US.UTF-8 UTF-8\$/en_US.UTF-8 UTF-8/" /etc/locale.gen
+    locale-gen en_US.UTF-8
+
+    # Create a home for the user inside the container
+    useradd --create-home --base-dir {{ BASE_HOME_DIR }} --shell /bin/bash {{ USER_NAME_ON_HOST }}
+
+    # Prepare the shell the way I like it
+    cd ${software}
+    su -c "git clone https://github.com/lucas-ige/no-place-like-home.git" {{ USER_NAME_ON_HOST }}
+    cd ${user_home}
+    su -c "cat ${software}/bash/bashrc | grep -v -E \"^PS1=\" >> ./.bashrc" {{ USER_NAME_ON_HOST }}
+    su -c "ln -s ${software}/no-place-like-home/tmux/tmux.conf ./.tmux.conf" {{ USER_NAME_ON_HOST }}
+    su -c "mkdir -p /third-party-software" {{ USER_NAME_ON_HOST }}
+    cd /third-party-software
+    su -c "ln -s ${software}/no-place-like-home ./" {{ USER_NAME_ON_HOST }}
+
+    # Install Ruff
+    cd ${software}
+    su -c "mkdir ruff" {{ USER_NAME_ON_HOST }}
+    cd ruff
+    su -c "curl -LsSf https://astral.sh/ruff/install.sh > ./install.sh" {{ USER_NAME_ON_HOST }}
+    su -c "/bin/bash ./install.sh" {{ USER_NAME_ON_HOST }}
+
+    # Configure Emacs
+    cd ${software}
+    su -c "mkdir emacs-packages" {{ USER_NAME_ON_HOST }}
+    cd emacs-packages
+    su -c "git clone https://github.com/auto-complete/auto-complete.git" {{ USER_NAME_ON_HOST }}
+    su -c "git clone https://github.com/auto-complete/popup-el.git" {{ USER_NAME_ON_HOST }}
+    su -c "git clone https://github.com/auto-complete/fuzzy-el.git" {{ USER_NAME_ON_HOST }}
+    cd ${user_home}
+    su -c "mkdir -p .emacs.d/packages" {{ USER_NAME_ON_HOST }}
+    cd .emacs.d/packages
+    su -c "ln -s ${software}/emacs-packages/auto-complete ./" {{ USER_NAME_ON_HOST }}
+    su -c "ln -s ${software}/emacs-packages/popup-el ./" {{ USER_NAME_ON_HOST }}
+    su -c "ln -s ${software}/emacs-packages/fuzzy-el ./" {{ USER_NAME_ON_HOST }}
+    cd ${user_home}
+    echo "(load \"${software}/no-place-like-home/emacs/main-config.el\")" > .emacs
+    echo "(load \"${software}/emacs/emacs_custom.el\")" >> .emacs
+    sed -i "s/<SHA256SUM-of-theme>/$(sha256sum ${software}/no-place-like-home/emacs/themes/pasteldark-theme.el | awk '{print $1}')/g" ${software}/emacs/emacs_custom.el
+
+    # Configure Vim
+    cd /third-party-software
+    su -c "git clone https://github.com/junegunn/vim-plug.git" {{ USER_NAME_ON_HOST }}
+    su -c "mkdir -p vim-plugged" {{ USER_NAME_ON_HOST }}
+    su -c "vim -es -c \"source ${software}/vim/vim_install-lsp.vim\" -c \"qa!\"" {{ USER_NAME_ON_HOST }}
+    cd ${user_home}
+    su -c "cat ${software}/vim/vim_config.vim > .vimrc" {{ USER_NAME_ON_HOST }}
+    su -c "cat ${software}/vim/vim_ruff-auto-format.vim >> .vimrc" {{ USER_NAME_ON_HOST }}
+
+    # Configure clangd
+    cd ${user_home}
+    su -c "mkdir -p .config/clangd" {{ USER_NAME_ON_HOST }}
+    cd .config/clangd
+    su -c "ln -s ${software}/no-place-like-home/clangd/config.yaml ./config.yaml" {{ USER_NAME_ON_HOST }}
+
+    # Clean up
+    apt-get -y remove curl git
+    apt-get -y autoremove
+    apt clean
+
+%environment
+    export LANG=en_US.UTF-8
+    export LC_ALL=en_US.UTF-8
+    HOME={{ BASE_HOME_DIR }}/{{ USER_NAME_ON_HOST }}
+    PS1="\[\033[31m\]{{ IMAGE_NAME }}\[\033[00m\] \[\033[34m\](\D{%Hh%M})\[\033[00m\] \[\033[36m\]\w\[\033[00m\]\n"
+
+%labels
+    Author Lucas Bastien
+
+%help
+    This is a container for editing computer code.
