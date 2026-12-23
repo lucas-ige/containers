@@ -35,6 +35,20 @@ However, once per session (ie. every time you log out or restart your computer),
 podman machine start
 ```
 
+If needed:
+
+```sh
+# Stop the machine
+podman machine stop
+
+# List available machines
+podman machine list
+
+# Remove machine (for example to initialize a new one with
+# mounted directories, as explained below)
+podman machine rm $name_of_machine
+```
+
 # Build an image with podman
 
 Each directory in [./images](./images) corresponds to an image that can be built with podman.
@@ -118,6 +132,24 @@ Make tar file of existing image so that it can be transfered to another machine:
 
 ```sh
 podman save -o $my_tar_file $the_image
+```
+
+# Mount local directories into podman containers
+
+Directories must be mounted into the machine and then into the container.
+
+Containers are mounted in the machine in the `init` stage, with option `-v` (can be specified multiple times):
+
+```sh
+podman machine init -v /path/on/host:/path/in/machine
+```
+
+(you might need to remove a previously initialized machine to reinitialize a new one, cf details above).
+
+Directories can then be mounted in the container in the `run` stage, also with option `-v` (can be specified multiple times):
+
+```sh
+podman run -v /path/in/machine:/path/in/container $the_image
 ```
 
 # Convert from Docker image to Apptainer image
