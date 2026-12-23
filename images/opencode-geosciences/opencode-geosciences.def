@@ -24,6 +24,7 @@ From: ubuntu:latest
 
     # Update the system and install basic utilities
     apt-get -y update
+    apt-get -y upgrade
     DEBIAN_FRONTEND=noninteractive apt-get -y install tzdata postfix
     apt-get -y install less curl git
 
